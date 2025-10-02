@@ -9,6 +9,7 @@ and its licensors.
 
 #include <aditof/camera.h>
 #include <aditof/frame.h>
+#include "aditof/frame_definitions.h"
 #include <aditof/system.h>
 #include <stdint.h>
 
@@ -42,6 +43,7 @@ public:
 private:
   std::shared_ptr<aditof::Camera> camera_;
   CameraIntrinsics camera_intrinsics_;
+  Metadata metadata_;
 };
 
 #endif

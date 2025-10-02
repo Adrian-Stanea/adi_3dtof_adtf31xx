@@ -214,7 +214,8 @@ bool InputSensorADTF31XX::readNextFrame(
   aditof::Frame frame;
 
   Status status = camera_->requestFrame(&frame);
-
+  frame.getMetadataStruct(metadata_);
+  
   if (status != Status::OK) {
     RCLCPP_ERROR(rclcpp::get_logger("rclcpp"), "Could not request frame!");
     return false;
@@ -278,6 +279,11 @@ bool InputSensorADTF31XX::readNextFrame(
 bool InputSensorADTF31XX::getFrameTimestamp(rclcpp::Time * timestamp)
 {
   *timestamp = rclcpp::Clock{}.now();
+
+  if(v4l2_frame_timestamp_en_){
+    *timestamp.seconds = metadata_.elapsedTimeSec_v4l2;
+    *timestamp.nanoseconds = metadata_.elapsedTimeUSec_v4l2 * 1000;
+  }
   return true;
 }
 

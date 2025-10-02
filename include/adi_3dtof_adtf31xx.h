@@ -145,6 +145,13 @@ public:
     this->declare_parameter<std::string>(
       "param_input_sensor_ip", "no name", ip_address_of_sensor_descriptor);
 
+    // enable timestamp from v4l2 driver
+    rcl_interfaces::msg::ParameterDescriptor enable_v4l2_timestamp_descriptor{};
+    enable_v4l2_timestamp_descriptor.read_only = true;
+    enable_v4l2_timestamp_descriptor.description = "Store v4l2 frame timestamp instead of system timestamp";
+    this->declare_parameter<std::bool>(
+      "param_v4l2_timestamp", true, enable_v4l2_timestamp_descriptor);
+
     // Encoding type
     rcl_interfaces::msg::ParameterDescriptor param_encoding_type_descriptor{};    
     param_encoding_type_descriptor.description = "Frame encoding type, allowed values: mono16, 16UC1";
@@ -235,6 +242,7 @@ public:
     camera_mode = this->get_parameter("param_camera_mode").get_parameter_value().get<int>();
     input_sensor_ip_ =
       this->get_parameter("param_input_sensor_ip").get_parameter_value().get<std::string>();
+    v4l2_frame_timestamp_en_ = this->get_parameter("param_v4l2_timestamp").get_parameter_value().get<bool>();
     encoding_type_ =
       this->get_parameter("param_encoding_type").get_parameter_value().get<std::string>();
 
@@ -374,6 +382,7 @@ private:
   int confidence_threshold_ = 10;
   std::string input_file_name_;
   std::string input_sensor_ip_;
+  bool v4l2_frame_timestamp_en_ = 1;
   std::string encoding_type_;
   sensor_msgs::msg::CameraInfo cam_info_msg_;
   rclcpp::Publisher<sensor_msgs::msg::Image>::SharedPtr depth_image_publisher_;
