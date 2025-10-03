@@ -149,7 +149,7 @@ public:
     rcl_interfaces::msg::ParameterDescriptor enable_v4l2_timestamp_descriptor{};
     enable_v4l2_timestamp_descriptor.read_only = true;
     enable_v4l2_timestamp_descriptor.description = "Store v4l2 frame timestamp instead of system timestamp";
-    this->declare_parameter<std::bool>(
+    this->declare_parameter<bool>(
       "param_v4l2_timestamp", true, enable_v4l2_timestamp_descriptor);
 
     // Encoding type

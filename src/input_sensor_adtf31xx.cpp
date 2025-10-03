@@ -280,10 +280,11 @@ bool InputSensorADTF31XX::getFrameTimestamp(rclcpp::Time * timestamp)
 {
   *timestamp = rclcpp::Clock{}.now();
 
+  bool v4l2_frame_timestamp_en_ = true; // bodge ioan 2025-10-03
   if(v4l2_frame_timestamp_en_){
-    *timestamp.seconds = metadata_.elapsedTimeSec_v4l2;
-    *timestamp.nanoseconds = metadata_.elapsedTimeUSec_v4l2 * 1000;
+    *timestamp = std::move(rclcpp::Time(metadata_.elapsedTimeSec_v4l2, metadata_.elapsedTimeUSec_v4l2 * 1000, RCL_STEADY_TIME));
   }
+
   return true;
 }
 
