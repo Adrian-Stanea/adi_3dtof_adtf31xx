@@ -7,6 +7,7 @@ and its licensors.
 #include "input_sensor_adtf31xx.h"
 
 #include <fstream>
+#include <time.h>
 
 #include "aditof/camera.h"
 #include "aditof/depth_sensor_interface.h"
@@ -282,7 +283,30 @@ bool InputSensorADTF31XX::getFrameTimestamp(rclcpp::Time * timestamp)
 
   bool v4l2_frame_timestamp_en_ = true; // bodge ioan 2025-10-03
   if(v4l2_frame_timestamp_en_){
-    *timestamp = std::move(rclcpp::Time(metadata_.elapsedTimeSec_v4l2, metadata_.elapsedTimeUSec_v4l2 * 1000, RCL_STEADY_TIME));
+    time_t sec = metadata_.elapsedTimeSec_v4l2, nsec = metadata_.elapsedTimeUSec_v4l2 * 1000;
+
+    // Estimate current offset between system time (CLOCK_REALTIME) and steady time (CLOCK_MONOTONIC)
+    // They should have the same rate, but a varying offset
+    struct timespec t1, t2;
+    clock_gettime(CLOCK_REALTIME, &t1);
+    clock_gettime(CLOCK_MONOTONIC, &t2);
+    // TODO: resample both and do smart maths to account for delay between calls. Not implementing this currently because that's precision we won't be able to even measure currently.
+
+    // Remap monotonic timestamp from V4L2 to wall clock. Offsets added by NTP between the moment of sampling and now will not be corrected. But since this should all happen in milliseconds or less, this is acceptable.
+    sec = sec + t1.tv_sec - t2.tv_sec;
+    nsec = nsec + t1.tv_nsec - t2.tv_nsec;
+
+    // Renormalize nsec if it goes out of 0 - 999999999 bounds
+    if(nsec < 0) {
+      sec--;
+      nsec += 1000000000;
+    }
+    if(nsec >= 1000000000) {
+      sec++;
+      nsec -= 1000000000;
+    }
+
+    *timestamp = std::move(rclcpp::Time(sec, nsec, RCL_SYSTEM_TIME));
   }
 
   return true;
